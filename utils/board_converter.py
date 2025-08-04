@@ -1,9 +1,6 @@
 import numpy as np
 
 def board_to_array(board):
-    """Convert board representation to numpy array for the engine"""
-    # Convert string representations to numeric values as expected by the engine
-    # X -> -1, O -> 1, empty -> 0
     board_array = np.zeros((3, 3))
     for i in range(3):
         for j in range(3):
@@ -18,7 +15,6 @@ def board_to_array(board):
     return board_array
 
 def array_to_board(board_array):
-    """Convert numpy array back to board representation for API response"""
     board = []
     for i in range(3):
         row = []
