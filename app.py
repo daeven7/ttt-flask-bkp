@@ -21,6 +21,33 @@ def get_next_action(env, symbol='x', sv_path=''):
     except Exception as e:
         raise Exception(f"error in get_next_action: {str(e)}")
 
+def validate_board_data(data):
+    if not data:
+        return None, "No data provided"
+    
+    board = data.get('board')
+    if not board:
+        return None, "Board state is required"
+    
+    if not isinstance(board, list) or len(board) != 3:
+        return None, "Board must be a 3x3 array"
+    
+    for row in board:
+        if not isinstance(row, list) or len(row) != 3:
+            return None, "Each row must be a list of 3 elements"
+    
+    return board, None
+
+def validate_player_data(data):
+    player = data.get('player')
+    if not player:
+        return None, "Player turn is required"
+    
+    if player.upper() not in ['X', 'O']:
+        return None, "Player must be 'X' or 'O'"
+    
+    return player, None
+
 @app.route('/health', methods=['GET'])
 def health_check():
     return jsonify({"status": "ok"})
@@ -29,28 +56,13 @@ def health_check():
 def make_move():
     try:
         data = request.get_json()
+        board, error = validate_board_data(data)
+        if error:
+            return jsonify({"error": error}), 400
         
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
-        
-        board = data.get('board')
-        player = data.get('player')
-        
-        if not board:
-            return jsonify({"error": "Board state is required"}), 400
-        
-        if not player:
-            return jsonify({"error": "Player turn is required"}), 400
-        
-        if player.upper() not in ['X', 'O']:
-            return jsonify({"error": "Player must be 'X' or 'O'"}), 400
-        
-        if not isinstance(board, list) or len(board) != 3:
-            return jsonify({"error": "Board must be a 3x3 array"}), 400
-        
-        for row in board:
-            if not isinstance(row, list) or len(row) != 3:
-                return jsonify({"error": "Each row must be a list of 3 elements"}), 400
+        player, error = validate_player_data(data)
+        if error:
+            return jsonify({"error": error}), 400
         
         try:
             board_array = board_to_array(board)
@@ -126,22 +138,10 @@ def make_move():
 @app.route('/game-state', methods=['POST'])
 def check_game_state():
     try:
-        data = request.get_json()
-        
-        if not data:
-            return jsonify({"error": "No data provided"}), 400
-        
-        board = data.get('board')
-        
-        if not board:
-            return jsonify({"error": "Board state is required"}), 400
-        
-        if not isinstance(board, list) or len(board) != 3:
-            return jsonify({"error": "Board must be a 3x3 array"}), 400
-        
-        for row in board:
-            if not isinstance(row, list) or len(row) != 3:
-                return jsonify({"error": "Each row must be a list of 3 elements"}), 400
+        data = request.get_json()        
+        board, error = validate_board_data(data)
+        if error:
+            return jsonify({"error": error}), 400
         
         try:
             board_array = board_to_array(board)
